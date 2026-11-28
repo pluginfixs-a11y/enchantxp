@@ -70,8 +70,8 @@ public class ModConfig {
 					if (config.price_points_weak == null || config.price_points_weak.length == 0) {
 						config.price_points_weak = new int[]{10, 20, 30};
 					}
-					if (config.full_bookshelves <= 0 || config.full_bookshelves > 32) {
-						EnchantXp.LOGGER.warn("EnchantXP: full_bookshelves={} вне диапазона 1..32, беру 15",
+					if (config.full_bookshelves <= 0 || config.full_bookshelves > 15) {
+						EnchantXp.LOGGER.warn("EnchantXP: full_bookshelves={} вне диапазона 1..15, беру 15",
 								config.full_bookshelves);
 						config.full_bookshelves = 15;
 					}
@@ -88,6 +88,8 @@ public class ModConfig {
 				}
 			} catch (Exception e) {
 				EnchantXp.LOGGER.error("Не смог прочитать {}, беру значения по умолчанию", PATH, e);
+				// битый конфиг не перезаписываем: владелец должен увидеть свою опечатку
+				return config;
 			}
 		}
 		config.save();

@@ -3,6 +3,7 @@ package enchantxp.mixin;
 import enchantxp.BookshelfCounter;
 import enchantxp.EnchantXp;
 import enchantxp.EnchantXpPlayerAccess;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -46,8 +47,9 @@ public abstract class EnchantmentMenuMixin {
 		if (buttonId < 0 || buttonId > 2) {
 			return;
 		}
-		if (!player.hasInfiniteMaterials()
-				&& player.totalExperience < EnchantXp.config().priceFor(buttonId + 1, this.enchantxp$bookshelves)) {
+		int need = EnchantXp.config().priceFor(buttonId + 1, this.enchantxp$bookshelves);
+		if (!player.hasInfiniteMaterials() && EnchantXp.availableXp(player) < need) {
+			player.sendOverlayMessage(Component.literal("Не хватает опыта: нужно " + need));
 			cir.setReturnValue(false);
 			return;
 		}

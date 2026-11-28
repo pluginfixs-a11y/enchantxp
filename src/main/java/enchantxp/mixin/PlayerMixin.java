@@ -37,6 +37,10 @@ public abstract class PlayerMixin implements EnchantXpPlayerAccess {
 	@Unique
 	private int enchantxp$bookshelves;
 
+	/** Исходная метка последнего повышения уровня до пересборки опыта. */
+	@Unique
+	private int enchantxp$lastLevelUpTimeBefore;
+
 	/** Метка последнего «нового уровня» — ваниль играет звук, когда она старше 100 тиков. */
 	@Shadow
 	private int lastLevelUpTime;
@@ -49,8 +53,11 @@ public abstract class PlayerMixin implements EnchantXpPlayerAccess {
 	@Inject(method = "onEnchantmentPerformed", at = @At("HEAD"))
 	private void enchantxp$captureXp(ItemStack stack, int levels, CallbackInfo ci) {
 		Player self = (Player) (Object) this;
-		this.enchantxp$xpBefore = self.totalExperience;
+		// /xp set N levels меняет только level/progress и не трогает totalExperience:
+		// считаем доступный опыт из триады, иначе после такой команды зачарование обнулит уровни.
+		this.enchantxp$xpBefore = EnchantXp.availableXp(self);
 		this.enchantxp$scoreBefore = self.getScore();
+		this.enchantxp$lastLevelUpTimeBefore = this.lastLevelUpTime;
 	}
 
 	@Inject(method = "onEnchantmentPerformed", at = @At("TAIL"))
@@ -60,14 +67,15 @@ public abstract class PlayerMixin implements EnchantXpPlayerAccess {
 		int target = Math.max(0, this.enchantxp$xpBefore - price);
 
 		// giveExperiencePoints набирает уровень по одному и на каждом кратном пяти играет
-		// звук нового уровня. Пересборка с нуля иначе озвучивала бы «level up» на каждое
-		// зачарование, поэтому сдвигаем метку: 100 тиков тишины после пересчёта.
+		// звук нового уровня. На время пересборки сдвигаем метку вперёд, а после — возвращаем
+		// исходную, чтобы не глушить подлинный ванильный звук на 100 тиков после зачарования.
 		this.lastLevelUpTime = self.tickCount;
 
 		self.totalExperience = 0;
 		self.experienceLevel = 0;
 		self.experienceProgress = 0.0F;
 		self.giveExperiencePoints(target);
+		this.lastLevelUpTime = this.enchantxp$lastLevelUpTimeBefore;
 
 		// giveExperiencePoints льёт score за полученный опыт, а ванильное зачарование score
 		// не трогает: без этого каждое зачарование накручивало бы таб-лист на сотни очков.
