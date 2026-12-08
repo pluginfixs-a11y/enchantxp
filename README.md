@@ -1,11 +1,11 @@
 # EnchantXP
 
-Server-side Fabric mod for Minecraft **26.2**. The enchanting table charges experience **points**
+Server-side Fabric mod for Minecraft **26.3**. The enchanting table charges experience **points**
 instead of levels. Vanilla clients need nothing installed.
 
 ## The problem
 
-Vanilla `Player.onEnchantmentPerformed` does exactly this (verified against the 26.2 bytecode):
+Vanilla `Player.onEnchantmentPerformed` does exactly this (verified against the 26.3 bytecode):
 
 ```java
 this.experienceLevel -= levels;          // levels = 1 / 2 / 3, the button index + 1
